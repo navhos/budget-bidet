@@ -90,7 +90,7 @@ def detect_source(content: str) -> str:
     first_line = content.strip().splitlines()[0] if content.strip() else ""
     header = first_line.strip().lower()
 
-    if header == "date,description,amount":
+    if header.startswith("date,description") and header.endswith(",amount"):
         return "Amex"
     if header.startswith("transaction date,posted date,description,amount"):
         return "Bilt"
