@@ -9,7 +9,6 @@ Tabs:
 
 from __future__ import annotations
 
-import os
 from datetime import date, timedelta
 
 import pandas as pd
@@ -23,8 +22,6 @@ from parsers import Transaction, parse_file
 # Page config
 # ---------------------------------------------------------------------------
 st.set_page_config(page_title="Budget Bidet", page_icon="💰", layout="wide")
-
-DEMO_DIR = os.path.join(os.path.dirname(__file__), "statements", "v1")
 
 # ---------------------------------------------------------------------------
 # Session state init
@@ -71,26 +68,6 @@ def load_uploaded_files(uploaded_files) -> list[Transaction]:
     return all_txns
 
 
-def load_demo() -> list[Transaction]:
-    all_txns: list[Transaction] = []
-    for fname in os.listdir(DEMO_DIR):
-        fpath = os.path.join(DEMO_DIR, fname)
-        if not os.path.isfile(fpath):
-            continue
-        if fname.startswith("."):
-            continue
-        try:
-            with open(fpath, "r", encoding="utf-8", errors="replace") as f:
-                content = f.read()
-            txns = parse_file(content, fname)
-            for t in txns:
-                t.category = categorize(t.description)
-            all_txns.extend(txns)
-        except Exception as e:
-            st.sidebar.warning(f"Skipped **{fname}**: {e}")
-    return all_txns
-
-
 def fmt_currency(val: float) -> str:
     return f"${val:,.2f}"
 
@@ -102,7 +79,7 @@ st.sidebar.title("Budget Bidet 💰")
 st.sidebar.markdown("---")
 
 saved_set_names = list(st.session_state.saved_sets.keys())
-source_options = ["Upload files", "Load demo (project files)"]
+source_options = ["Upload files"]
 if saved_set_names:
     source_options.append("Saved set")
 
@@ -128,9 +105,6 @@ if data_source == "Upload files":
                 st.session_state.saved_sets[set_name_input] = raw_txns
                 st.sidebar.success(f"Saved as **{set_name_input}**")
 
-elif data_source == "Load demo (project files)":
-    raw_txns = load_demo()
-
 elif data_source == "Saved set":
     selected_set = st.sidebar.selectbox("Choose set", saved_set_names)
     raw_txns = st.session_state.saved_sets[selected_set]
@@ -141,13 +115,7 @@ elif data_source == "Saved set":
 
 if not raw_txns:
     st.title("Budget Bidet 💰")
-    if data_source == "Saved set":
-        st.info("No saved sets yet. Upload files and save them with a name.")
-    else:
-        st.info(
-            "Upload your bank/credit card statements in the sidebar, "
-            "or choose **Load demo** to preview with bundled files."
-        )
+    st.info("Upload your bank/credit card statements in the sidebar to get started.")
     st.stop()
 
 df_all = txns_to_df(raw_txns)
