@@ -238,7 +238,7 @@ savings_rate = (net / total_income * 100) if total_income > 0 else 0.0
 # ---------------------------------------------------------------------------
 st.title("Budget Bidet 💰")
 
-tab1, tab2, tab_income, tab3 = st.tabs(["Overview", "Transactions", "Income", "By Source"])
+tab1, tab2, tab_income = st.tabs(["Overview", "Transactions", "Income"])
 
 # ===========================================================================
 # Tab 1 — Overview
@@ -459,76 +459,3 @@ with tab_income:
         hide_index=True,
     )
     st.caption(f"{len(display_inc):,} income transactions shown")
-
-
-# ===========================================================================
-# Tab 3 — By Source
-# ===========================================================================
-with tab3:
-    st.subheader("Expenses by Source")
-
-    sources = sorted(df_expense["source"].unique().tolist())
-
-    if not sources:
-        st.info("No expense data available.")
-    else:
-        source_summary = (
-            df_expense.groupby("source")["amount"]
-            .agg(["sum", "count"])
-            .reset_index()
-            .rename(columns={"source": "Source", "sum": "Total", "count": "# Transactions"})
-            .sort_values("Total", ascending=False)
-        )
-        st.dataframe(
-            source_summary,
-            column_config={
-                "Total": st.column_config.NumberColumn("Total ($)", format="$%.2f"),
-            },
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        st.markdown("---")
-
-        selected_source = st.selectbox("Drill into source", sources)
-        df_src = df_expense[df_expense["source"] == selected_source]
-
-        col_a, col_b = st.columns(2)
-
-        with col_a:
-            src_cat = (
-                df_src.groupby("category")["amount"]
-                .sum()
-                .reset_index()
-                .sort_values("amount", ascending=False)
-            )
-            fig_src = px.pie(
-                src_cat,
-                names="category",
-                values="amount",
-                title=f"{selected_source} — Category Breakdown",
-                hole=0.3,
-                color_discrete_sequence=px.colors.qualitative.Pastel,
-            )
-            fig_src.update_traces(textposition="inside", textinfo="percent+label")
-            fig_src.update_layout(showlegend=False)
-            st.plotly_chart(fig_src, use_container_width=True)
-
-        with col_b:
-            top_src = (
-                df_src.groupby("description")["amount"]
-                .sum()
-                .reset_index()
-                .sort_values("amount", ascending=False)
-                .head(10)
-                .rename(columns={"description": "Merchant", "amount": "Total"})
-            )
-            st.subheader(f"Top 10 — {selected_source}")
-            st.dataframe(
-                top_src,
-                column_config={
-                    "Total": st.column_config.NumberColumn("Total ($)", format="$%.2f"),
-                },
-                use_container_width=True,
-                hide_index=True,
-            )
