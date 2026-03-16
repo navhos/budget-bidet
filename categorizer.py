@@ -28,6 +28,9 @@ RULES: list[tuple[str, list[str]]] = [
         r"bedford housing",
         r"weidner",               # Weidner Apartments
     ]),
+    ("Family (BD)", [
+        r"\bBD$",                 # All Bangladesh merchants (end with BD)
+    ]),
     ("Dining", [
         r"tst\*",
         r"blackrockra",
@@ -149,6 +152,7 @@ RULES: list[tuple[str, list[str]]] = [
         r"hbo",
         r"paramount",
         r"peacock",
+        r"bumble",
     ]),
     ("Entertainment", [
         r"film forum",
@@ -226,6 +230,7 @@ RULES: list[tuple[str, list[str]]] = [
         r"macys",
         r"gap",
         r"old navy",
+        r"suit supply",
         r"liquor",
         r"wine",
         r"tobacco",
